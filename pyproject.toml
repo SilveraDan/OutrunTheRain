@@ -7,7 +7,9 @@ authors = [
     { name = "SilveraDan", email = "51488360+SilveraDan@users.noreply.github.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "numpy>=2.5.5",
+]
 
 [project.scripts]
 outrun-the-rain = "outrun_the_rain:main"

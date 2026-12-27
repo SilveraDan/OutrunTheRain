@@ -55,3 +55,84 @@ and Af = 0.50 m^2, the trip takes 900 s. A quarter hour deposits
 5 mm on top (1.25 L). The front sweeps 2500 m^3 at 20 L per 21600 m^3
 of air (2.314815 L), giving 3.564815 L total. Use this analytical
 baseline to validate future numerical models under matching assumptions.
+
+## V1.1 headless particles
+
+NumPy supplies float64 arrays and seeded random sampling for V1.1.
+V0 still uses only the standard library. Run a short check first, then
+the full comparison from the repository root.
+
+    uv run python -m outrun_the_rain.benchmark --distance 50 --seed 42
+    uv run python -m outrun_the_rain.benchmark
+
+The benchmark times initialization and physics without rendering or
+delays. It samples active counts after each step and calls V0 only
+after the run. To advance the engine directly, use SI values.
+
+```python
+from outrun_the_rain.particles import Config, Simulation
+
+sim = Simulation(Config(timestep_s=1 / 60), seed=42)
+sim.step()
+print(sim.time_s, sim.active, sim.x, sim.y)
+sim.run_until(5000)  # absolute distance, with a shorter last step if needed
+print(sim.distance_m, sim.top_m3, sim.front_m3, sim.total_m3)
+```
+
+Treat x and y as read-only snapshots. Each step replaces both arrays.
+Zero cycling speed supports stepping only. The default experiment uses
+the V0 benchmark above with identical 2 mm spherical drops. They move
+as independent points with velocity (-v, -vr) from a bottom-left origin
+in a 10 by 5 m window with depth P = 1 m. The grounded rectangle spans
+x = 4.875 to 5.125 m and y = 0 to 0.5 m. Its width Ah/P and height Af/P
+must be positive and leave space above and on both sides. Depth converts
+the 2D lengths to exposed areas. There is no lateral motion, interaction,
+bounce, fragmentation or absorption.
+
+### Sampling and transport
+
+    Vdrop = 4 pi r^3 / 3                 [m^3]
+    phi   = R / vr                        [dimensionless]
+    n     = phi / Vdrop                   [drops/m^3]
+    N     = round(n L H P)                [drops before exclusions]
+    top inlet   = n vr L P                [drops/s]
+    right inlet = n v H P                 [drops/s]
+
+Each inlet sweeps its area times its normal speed in air per second.
+Sample N independent uniform points over width L and height H. Below
+roof height, discard points at or left of the front whose backward ray
+reaches roof height at or right of the rear edge. This removes both the
+solid and its downstream rain shadow without counting warm-up impacts.
+
+Each inlet adds rate times step duration to its own fractional balance,
+emits the integer part and carries the remainder. Counts are deterministic
+apart from floating-point rounding, with no Poisson fluctuations. Entry
+position along the inlet and entry time t0 in [0, dt) are uniform.
+New drops travel for dt - t0. Existing drops travel for dt.
+
+For each potentially overlapping segment, test roof time (y - ymax)/vr
+and, for v > 0, front time (x - xmax)/v. Keep times within the segment
+whose other coordinate lies on the face. The first valid impact removes
+the drop, even if it would end outside the window. A shared corner gets
+half a drop per face. The spatial tolerance is 16 times float64 machine
+epsilon times the larger window dimension, converted to time by normal
+speed for endpoint comparisons. Remaining drops reaching ground or the
+left edge escape. Check the particle balance after any step.
+
+    initial + upper.generated + right.generated = active + intercepted + escaped
+
+### Reference check
+
+At seed 42 the 900 s run (54,000 steps) counted 849,684 impacts.
+
+| Face | V0 (L) | V1.1 (L) | Signed relative error |
+| --- | ---: | ---: | ---: |
+| Top | 1.25000000 | 1.25005228 | +0.00418% |
+| Front | 2.31481481 | 2.30909573 | -0.24706% |
+| Total | 3.56481481 | 3.55914802 | -0.15896% |
+
+This checks mathematical agreement under shared assumptions. It provides
+no empirical evidence about clothing wetness. Finite sampling, integer
+counts and floating-point edge decisions limit precision. Changing the
+seed or step changes the sample. Very small diameters increase memory
+and work as the inverse cube of diameter.
