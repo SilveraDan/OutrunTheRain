@@ -1,7 +1,7 @@
 [project]
 name = "rain-lab"
 version = "0.1.0"
-description = "Add your description here"
+description = "Analytical model of rain intercepted by a cyclist"
 readme = "README.md"
 authors = [
     { name = "SilveraDan", email = "51488360+SilveraDan@users.noreply.github.com" }
