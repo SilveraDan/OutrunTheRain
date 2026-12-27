@@ -1,4 +1,4 @@
-"""Rain Lab reference experiment."""
+"""OutrunTheRain reference experiment."""
 
 from .analytical import calculate
 from .units import km_h_to_m_s, m3_to_litres, mm_h_to_m_s

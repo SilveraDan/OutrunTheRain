@@ -1,4 +1,4 @@
-# Working on Rain Lab
+# Working on OutrunTheRain
 
 Study how cycling speed affects intercepted rain over a fixed distance.
 Build toward a scientifically validated interactive simulation. Follow

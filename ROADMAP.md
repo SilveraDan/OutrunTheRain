@@ -1,4 +1,4 @@
-# Rain Lab roadmap
+# OutrunTheRain roadmap
 
 | Version | Scope | Status |
 | --- | --- | --- |

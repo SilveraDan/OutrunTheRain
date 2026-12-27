@@ -1,8 +1,8 @@
 import math
 import unittest
 
-from rain_lab.analytical import calculate
-from rain_lab.units import km_h_to_m_s, m3_to_litres, mm_h_to_m_s
+from outrun_the_rain.analytical import calculate
+from outrun_the_rain.units import km_h_to_m_s, m3_to_litres, mm_h_to_m_s
 
 
 REFERENCE = dict(

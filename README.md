@@ -1,4 +1,4 @@
-# Rain Lab
+# OutrunTheRain
 
 Does cycling faster over a fixed distance reduce the volume of rain
 intercepted by a cyclist? In V0, yes, provided it rains and the distance
@@ -15,7 +15,7 @@ V0 has no third-party runtime or test dependencies.
     uv run python main.py
     uv run python -m unittest discover -s tests -v
 
-The installed command `uv run rain-lab` runs the same experiment.
+The installed command `uv run outrun-the-rain` runs the same experiment.
 
 ## Physics
 
@@ -26,7 +26,7 @@ absorption, splashing, runoff or evaporation. Each first impact counts
 once. Only the top and front receive incoming flux. Their shared edge
 has zero area.
 
-Use SI inputs in `rain_lab.analytical.calculate`. Distance D (m), rainfall
+Use SI inputs in `outrun_the_rain.analytical.calculate`. Distance D (m), rainfall
 depth rate R (m/s), top area Ah and frontal area Af (m^2) are non-negative.
 Cyclist speed v and downward drop speed vr (m/s) are positive. All must
 be finite. The demo divides km/h by 3.6 and mm/h by 3,600,000 before
